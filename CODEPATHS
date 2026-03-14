@@ -1,0 +1,50 @@
+# CODEPATHS
+
+Repo map for fast navigation and ownership context.
+
+## Root
+
+- `package.json` - frontend scripts, dependency pins, test/lint entrypoints
+- `pnpm-lock.yaml` - pnpm lockfile
+- `index.html` - app title/favicon and Vite root mount document
+- `README.md` - product and developer setup docs
+- `AGENTS.md` - coding-agent workflow and constraints
+- `.github/workflows/ci.yml` - CI gates (lint, tests, build, rust check, rust tests)
+
+## Frontend (`src/`)
+
+- `src/main.tsx` - app bootstrap render
+- `src/App.tsx` - primary UI + workflows (Single, Chat, Compare, History, Settings)
+- `src/state.ts` - local state defaults, import normalization, persistence helpers
+- `src/types.ts` - shared TS domain types + run/event payload types
+- `src/styles.css` - design tokens + component styling
+- `src/state.test.ts` - frontend state normalization tests
+
+## Static Assets (`public/`)
+
+- `public/logo.red.svg` - app icon/logo used by UI and index favicon
+- `public/fonts/rethink-sans-latin.ttf` - local bundled font
+
+## Backend (`src-tauri/`)
+
+- `src-tauri/src/lib.rs` - Tauri command handlers, system keychain credential commands, HTTP transport, SSE parsing, cancellation
+- `src-tauri/src/main.rs` - Rust binary entrypoint
+- `src-tauri/Cargo.toml` - Rust dependencies and crate config
+- `src-tauri/Cargo.lock` - Rust lockfile
+- `src-tauri/tauri.conf.json` - Tauri app config, CSP, window settings, bundle metadata
+- `src-tauri/capabilities/default.json` - allowed Tauri capabilities for main window
+- `src-tauri/icons/*` - packaged desktop icons
+
+## File-to-Concern Cheatsheet
+
+- Prompt run behavior bug -> `src/App.tsx` + `src-tauri/src/lib.rs`
+- Import/export or persistence bug -> `src/state.ts` + `src/App.tsx`
+- Security hardening -> `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`, `src-tauri/src/lib.rs`
+- Command/event payload mismatch -> `src/types.ts`, `src/App.tsx`, `src-tauri/src/lib.rs`
+- Build/test script changes -> `package.json`, `.github/workflows/ci.yml`
+
+## Minimum Verification Matrix (by change area)
+
+- Frontend-only edits: `pnpm lint && pnpm test`
+- Rust-only edits: `pnpm check:rust && cargo test --manifest-path src-tauri/Cargo.toml`
+- Cross-layer edits: run all four checks from AGENTS.md
